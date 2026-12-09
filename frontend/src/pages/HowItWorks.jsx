@@ -18,7 +18,7 @@ export default function HowItWorks() {
     <>
       <Seo title="How Medical Treatment in India Works | Visa & Travel | HealthCoCare"
         description="From sharing reports to medical visa, travel, treatment and follow-up — see how HealthCoCare guides international patients step by step." />
-      <PageHero testId="how-hero" eyebrow="How it works · Visa & travel" lines={["From first report", <span key="b">to the <span className="font-serif-x italic text-teal-300">flight home.</span></span>]}
+      <PageHero testId="how-hero" eyebrow="How it works · Visa & travel" lines={["From first report", <span key="b">to the <span className="text-[var(--teal)]">flight home.</span></span>]}
         intro="A clear path for patients and families travelling to India for treatment." />
       <Steps dark={false} />
       <section className="bg-white px-6 py-24 sm:py-32" data-testid="travel-section">
@@ -30,7 +30,7 @@ export default function HowItWorks() {
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {TRAVEL.map((t, i) => (
               <Reveal key={t.title} delay={i * 0.06}>
-                <div className="h-full rounded-[24px] border border-[var(--line)] bg-[var(--ivory)] p-7" data-testid={`travel-card-${i}`}>
+                <div className="h-full rounded-xl border border-[var(--line)] bg-[var(--surface-alt)] p-7" data-testid={`travel-card-${i}`}>
                   <t.icon className="h-8 w-8 text-[var(--teal-d)]" />
                   <h3 className="font-display mt-8 text-2xl text-[var(--navy)]">{t.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">{t.text}</p>

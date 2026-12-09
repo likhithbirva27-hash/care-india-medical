@@ -5,10 +5,10 @@ import { HOSPITALS, IMAGES } from "../../data/content";
 
 export const HospitalCard = ({ h, i }) => (
   <Reveal delay={(i % 3) * 0.08}>
-    <div className="group h-full rounded-[24px] border border-[var(--line)] bg-white p-6 transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(13,36,71,0.35)]" data-testid={`hospital-card-${i}`}>
+    <div className="group h-full rounded-xl border border-[var(--line)] bg-white p-6 shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-raised)]" data-testid={`hospital-card-${i}`}>
       <div className="flex items-start justify-between gap-4">
         <span className="font-mono-x text-xs text-slate-500">{String(i + 1).padStart(2, "0")}</span>
-        <span className="rounded-full bg-amber-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-800">Example</span>
+        <span className="rounded-full bg-[var(--flight-gold)] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[var(--ink)]">Example</span>
       </div>
       <h3 className="font-display mt-8 text-2xl leading-tight text-[var(--navy)]">{h.name}</h3>
       <p className="mt-3 flex items-center gap-2 text-sm text-slate-600"><MapPin className="h-4 w-4 text-[var(--teal-d)]" />{h.city}</p>
@@ -21,7 +21,7 @@ export const HospitalsStrip = () => (
   <section className="px-6 py-24 sm:py-32" data-testid="home-hospitals">
     <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-12">
       <Reveal className="lg:col-span-5">
-        <div className="relative h-full min-h-[340px] overflow-hidden rounded-[28px]">
+        <div className="relative h-full min-h-[340px] overflow-hidden rounded-[20px]">
           <img src={IMAGES.facade} alt="Modern hospital building" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.6s] hover:scale-105" />
         </div>
       </Reveal>

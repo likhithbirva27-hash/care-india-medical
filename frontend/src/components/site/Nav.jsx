@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Link } from "react-router-dom";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { LogoWordmark } from "./Logo";
+import { BrandLogo } from "./Logo";
+import { BTN_PRIMARY, LocationPill } from "./brand";
 
 const LINKS = [
   { to: "/treatments", label: "Treatments" },
@@ -11,42 +12,67 @@ const LINKS = [
   { to: "/contact", label: "Contact" },
 ];
 
+const Links = ({ prefix }) => (
+  <div className="hidden items-center gap-1 lg:flex">
+    {LINKS.map((l) => (
+      <NavLink key={l.to} to={l.to} data-testid={`${prefix}-link-${l.label.toLowerCase().replace(/\s/g, "-")}`}
+        className={({ isActive }) => `relative px-4 py-2 text-sm font-semibold transition-colors duration-300 after:absolute after:inset-x-4 after:-bottom-0.5 after:h-[2px] after:origin-left after:bg-[var(--teal)] after:transition-transform after:duration-300 hover:text-[var(--teal-strong)] hover:after:scale-x-100 ${isActive ? "text-[var(--teal-strong)] after:scale-x-100" : "text-[var(--navy)] after:scale-x-0"}`}>
+        {l.label}
+      </NavLink>
+    ))}
+  </div>
+);
+
+const Actions = ({ open, setOpen, prefix }) => (
+  <div className="flex items-center gap-2">
+    <Link to="/contact" data-testid={`${prefix}-cta-estimate`} className={`group hidden sm:inline-flex ${BTN_PRIMARY}`}>
+      Get a free estimate <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45" />
+    </Link>
+    <button data-testid={`${prefix}-mobile-toggle`} onClick={() => setOpen((o) => !o)} aria-label="Menu" className="grid h-11 w-11 place-items-center rounded-xl bg-[var(--navy)] text-white lg:hidden">
+      {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+    </button>
+  </div>
+);
+
 export const Nav = () => {
   const [open, setOpen] = useState(false);
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const on = () => setStuck(window.scrollY > 180);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between rounded-full border border-white/60 bg-white/[0.97] py-2 pl-5 pr-2 shadow-[0_10px_40px_-15px_rgba(13,36,71,0.35)] backdrop-blur-xl">
-        <LogoWordmark />
-        <div className="hidden items-center gap-1 lg:flex">
-          {LINKS.map((l) => (
-            <NavLink key={l.to} to={l.to} data-testid={`nav-link-${l.label.toLowerCase().replace(/\s/g, "-")}`}
-              className={({ isActive }) => `rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300 ${isActive ? "bg-[var(--navy)] text-white" : "text-[var(--navy)] hover:bg-[var(--teal-50)]"}`}>
-              {l.label}
-            </NavLink>
-          ))}
-        </div>
-        <div className="flex items-center gap-2">
-          <Link to="/contact" data-testid="nav-cta-enquiry" className="group hidden items-center gap-2 rounded-full bg-[var(--teal)] px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[var(--navy)] sm:inline-flex">
-            Free enquiry <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45" />
-          </Link>
-          <button data-testid="nav-mobile-toggle" onClick={() => setOpen((o) => !o)} aria-label="Menu" className="grid h-10 w-10 place-items-center rounded-full bg-[var(--navy)] text-white lg:hidden">
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-      </nav>
+    <>
+      <header className="relative z-40 border-b border-[var(--line)] bg-white" data-testid="site-header">
+        <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:py-7">
+          <BrandLogo testId="nav-logo-link" />
+          <Links prefix="nav" />
+          <Actions open={open} setOpen={setOpen} prefix="nav" />
+        </nav>
+      </header>
+      <div className={`fixed inset-x-0 top-0 z-50 border-b border-[var(--line)] bg-white/95 shadow-[var(--shadow-card)] backdrop-blur-xl transition-transform duration-500 ${stuck ? "translate-y-0" : "-translate-y-full"}`} data-testid="sticky-bar">
+        <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <LocationPill soft />
+          <Links prefix="sticky" />
+          <Actions open={open} setOpen={setOpen} prefix="sticky" />
+        </nav>
+      </div>
       <AnimatePresence>
         {open && (
           <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
-            className="mx-auto mt-2 max-w-7xl rounded-3xl bg-[var(--navy)] p-6 lg:hidden" data-testid="nav-mobile-menu">
+            className="fixed inset-x-3 top-20 z-[55] rounded-2xl bg-[var(--navy)] p-6 shadow-[var(--shadow-raised)] lg:hidden" data-testid="nav-mobile-menu">
             {[...LINKS, { to: "/", label: "Home" }].map((l) => (
               <Link key={l.to} to={l.to} onClick={() => setOpen(false)} data-testid={`mobile-link-${l.label.toLowerCase().replace(/\s/g, "-")}`}
-                className="font-display block border-b border-white/10 py-3 text-2xl text-white">
+                className="font-display block border-b border-white/15 py-3 text-2xl text-white">
                 {l.label}
               </Link>
             ))}
+            <Link to="/contact" onClick={() => setOpen(false)} data-testid="mobile-cta-estimate" className="mt-5 flex items-center justify-center rounded-xl bg-white py-3.5 text-sm font-semibold text-[var(--navy)]">Get a free estimate</Link>
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 };

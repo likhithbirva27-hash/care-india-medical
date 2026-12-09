@@ -9,13 +9,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { api, formatApiError, trackEvent } from "../../lib/api";
 import { COUNTRY_OPTIONS, TREATMENT_OPTIONS, waLink } from "../../data/content";
 import { WaIcon } from "./WhatsAppFab";
+import { BTN_SECONDARY, BTN_GHOST } from "./brand";
 
 const EMPTY = { name: "", country: "", whatsapp: "", email: "", treatment: "", message: "", has_reports: false, website: "" };
-const field = "h-12 rounded-xl border-slate-300 bg-white text-base text-slate-900 focus-visible:ring-[var(--teal)]";
+const field = "h-12 rounded-md border-[var(--line)] bg-white text-base text-[var(--ink)] focus-visible:ring-[var(--teal)]";
 
 const Field = ({ label, children, id }) => (
   <div className="space-y-2">
-    <Label htmlFor={id} className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-600">{label}</Label>
+    <Label htmlFor={id} className="text-sm font-semibold text-[var(--ink)]">{label}</Label>
     {children}
   </div>
 );
@@ -44,23 +45,23 @@ export const EnquiryForm = ({ defaultTreatment = "" }) => {
   if (state === "done") {
     const text = `Hello HealthCoCare, I just sent an enquiry.\nName: ${f.name}\nCountry: ${f.country}\nTreatment: ${f.treatment}\n${f.message}`;
     return (
-      <div className="rounded-3xl bg-white p-8 text-slate-900" data-testid="enquiry-success">
+      <div className="rounded-[20px] border border-[var(--line)] bg-white p-8 text-[var(--ink)] shadow-[var(--shadow-card)]" data-testid="enquiry-success">
         <CheckCircle2 className="h-12 w-12 text-[var(--teal)]" />
         <h3 className="font-display mt-4 text-3xl text-[var(--navy)]">Thank you, {f.name.split(" ")[0]}.</h3>
-        <p className="mt-3 text-slate-600">We have received your enquiry and our team will contact you soon. To share your reports faster, continue on WhatsApp.</p>
+        <p className="mt-3 text-[var(--ink-muted)]">We have received your enquiry and our team will contact you soon. To share your reports faster, continue on WhatsApp.</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a href={waLink(text)} target="_blank" rel="noreferrer" data-testid="enquiry-success-whatsapp" onClick={() => trackEvent("whatsapp_click", { location: "form_success" })}
-            className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white transition-transform hover:-translate-y-0.5">
+            className={BTN_SECONDARY}>
             <WaIcon className="h-5 w-5" /> Send reports on WhatsApp
           </a>
-          <button data-testid="enquiry-new-button" onClick={() => { setF({ ...EMPTY }); setState("idle"); }} className="rounded-full border border-slate-300 px-6 py-3 font-medium text-[var(--navy)] hover:bg-slate-50">New enquiry</button>
+          <button data-testid="enquiry-new-button" onClick={() => { setF({ ...EMPTY }); setState("idle"); }} className={BTN_GHOST}>New enquiry</button>
         </div>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-5 rounded-3xl bg-white p-6 text-slate-900 sm:grid-cols-2 sm:p-8" data-testid="enquiry-form">
+    <form onSubmit={submit} className="grid gap-5 rounded-[20px] border border-[var(--line)] bg-white p-6 text-[var(--ink)] shadow-[var(--shadow-card)] sm:grid-cols-2 sm:p-8" data-testid="enquiry-form">
       <Field label="Patient name" id="name"><Input id="name" required value={f.name} onChange={set("name")} className={field} placeholder="Full name" data-testid="enquiry-name-input" /></Field>
       <Field label="Country" id="country">
         <Select value={f.country} onValueChange={set("country")}>
@@ -79,19 +80,19 @@ export const EnquiryForm = ({ defaultTreatment = "" }) => {
         </Field>
       </div>
       <div className="sm:col-span-2">
-        <Field label="Tell us about the condition" id="message"><Textarea id="message" rows={4} value={f.message} onChange={set("message")} className="rounded-xl border-slate-300 text-base" placeholder="Diagnosis, current doctor's advice, preferred travel month…" data-testid="enquiry-message-input" /></Field>
+        <Field label="Tell us about the condition" id="message"><Textarea id="message" rows={4} value={f.message} onChange={set("message")} className="rounded-md border-[var(--line)] text-base" placeholder="Diagnosis, current doctor's advice, preferred travel month…" data-testid="enquiry-message-input" /></Field>
       </div>
       <input type="text" name="website" value={f.website} onChange={set("website")} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden />
-      <label className="flex items-center gap-3 text-sm text-slate-700 sm:col-span-2">
+      <label className="flex items-center gap-3 text-sm text-[var(--ink)] sm:col-span-2">
         <Checkbox checked={f.has_reports} onCheckedChange={(v) => setF((p) => ({ ...p, has_reports: !!v }))} data-testid="enquiry-reports-checkbox" />
         I have medical reports ready to share
       </label>
-      {error && <p className="text-sm font-medium text-[var(--red)] sm:col-span-2" data-testid="enquiry-error">{error}</p>}
+      {error && <p className="text-sm font-medium text-[var(--care-red)] sm:col-span-2" data-testid="enquiry-error">{error}</p>}
       <button type="submit" disabled={state === "loading"} data-testid="enquiry-submit-button"
-        className="group inline-flex h-14 items-center justify-center gap-3 rounded-full bg-[var(--navy)] px-8 text-base font-semibold text-white transition-colors duration-300 hover:bg-[var(--teal)] disabled:opacity-60 sm:col-span-2">
-        {state === "loading" ? <Loader2 className="h-5 w-5 animate-spin" /> : <>Send my enquiry <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" /></>}
+        className="group inline-flex h-14 items-center justify-center gap-3 rounded-xl bg-[var(--navy)] px-8 text-base font-semibold text-white transition-colors duration-300 hover:bg-[var(--navy-deep)] disabled:opacity-60 sm:col-span-2">
+        {state === "loading" ? <Loader2 className="h-5 w-5 animate-spin" /> : <>Get my free estimate <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" /></>}
       </button>
-      <p className="text-xs text-slate-500 sm:col-span-2">Your details are shared only with the HealthCoCare team and the hospitals you choose to consult.</p>
+      <p className="text-[13px] text-[var(--ink-muted)] sm:col-span-2">Your details are shared only with the HealthCoCare team and the hospitals you choose to consult.</p>
     </form>
   );
 };

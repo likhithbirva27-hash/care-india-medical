@@ -2,9 +2,12 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
 
-.font-display { font-family: "Cabinet Grotesk", "Outfit", sans-serif; font-weight: 800; letter-spacing: -0.03em; }
-.font-serif-x { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -0.01em; }
-.font-mono-x { font-family: "IBM Plex Mono", monospace; }
+.font-display, .font-head { font-family: Poppins, "Segoe UI", system-ui, sans-serif; font-weight: 700; letter-spacing: -0.02em; }
+.font-head { letter-spacing: 0; font-weight: 600; }
+.font-serif-x { font-family: Poppins, "Segoe UI", system-ui, sans-serif; font-weight: 700; }
+.font-serif-x.italic { font-style: normal; }
+.font-mono-x { font-family: Poppins, "Segoe UI", system-ui, sans-serif; font-weight: 500; }
+.eyebrow { font-family: Poppins, "Segoe UI", system-ui, sans-serif; font-weight: 600; font-size: 13px; line-height: 18px; letter-spacing: 0.08em; text-transform: uppercase; }
 
 .glass {
   background: rgba(13, 36, 71, 0.55);

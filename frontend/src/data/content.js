@@ -13,10 +13,11 @@ export const COUNTRIES = ["Bangladesh", "Nepal", "Myanmar", "Gulf Countries", "A
 export const COUNTRY_OPTIONS = [...COUNTRIES, "Other"];
 
 export const IMAGES = {
-  hero: "/images/hero.jpg",
+  hero: "/images/family.jpg",
   facade: "/images/facade.jpg",
   consult: "/images/consult.jpg",
-  theatre: "/images/theatre.jpg",
+  theatre: "/images/elder.jpg",
+  nurse: "/images/nurse.jpg",
   care: "/images/care.jpg",
   atrium: "/images/atrium.jpg",
 };
@@ -38,7 +39,7 @@ export const TREATMENTS = [
     short: "IVF, ICSI, fertility assessment and gynaecology.",
     about: "Couples travel to India for fertility assessment and assisted reproduction. We connect you with fertility specialists and plan your treatment cycle and accommodation.",
     procedures: ["IVF & ICSI", "Fertility assessment", "Laparoscopic gynaecology", "Egg freezing", "Hysterectomy"] },
-  { id: "transplant", name: "Organ Transplant", icon: HandHeart, image: IMAGES.theatre,
+  { id: "transplant", name: "Organ Transplant", icon: HandHeart, image: IMAGES.nurse,
     short: "Kidney, liver and bone marrow transplant programmes.",
     about: "Transplants in India follow the Transplantation of Human Organs Act and hospital authorisation committees. We guide families through documentation, donor evaluation and hospital selection.",
     procedures: ["Kidney transplant", "Liver transplant", "Bone marrow transplant", "Donor evaluation", "Post-transplant care"] },

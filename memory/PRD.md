@@ -26,6 +26,13 @@ Website, treatment pages, hospital page, how-it-works/visa page, enquiry form + 
 - /admin: login, leads table, search/filter, status update, CSV export, patient WhatsApp link, Growth guide tab
 - SEO: per-route titles, static head, JSON-LD (MedicalBusiness), robots.txt, llms.txt, favicon
 
+## Brand update (2026-12-09)
+- Applied HealthCoCare Brand Identity kit: tokens (navy #044a86, teal #0a9a98/#077a78, teal-soft, care-red, flight-gold, surface/surface-alt, ink), Poppins headings + Inter body, 12px/20px radii, navy-tinted shadows
+- Full logo (never cropped, min 280px, on white) in header, footer, admin; compact sticky bar without logo
+- Light hero with navy headline, tagline lockup with teal rules, Location Pill device, gold flight-path line
+- Buttons: primary navy "Get a free estimate", secondary teal-strong WhatsApp; surgery images replaced with consultation imagery
+- Pending from kit: English + Arabic bilingual pages for GCC
+
 ## Placeholders / pending
 - WhatsApp number (content.js WHATSAPP_NUMBER), email, GA ID, real partner hospitals
 - Canonical, og:url, og:image, sitemap.xml pending production domain

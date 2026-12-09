@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Input } from "../components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
-import { LogoWordmark } from "../components/site/Logo";
+import { BrandLogo } from "../components/site/Logo";
 import { GrowthGuide } from "../components/admin/GrowthGuide";
 import { WaIcon } from "../components/site/WhatsAppFab";
 import { api } from "../lib/api";
@@ -85,8 +85,8 @@ export default function AdminDashboard() {
   return (
     <div className="min-h-screen bg-[var(--ivory)]" data-testid="admin-dashboard">
       <header className="border-b border-[var(--line)] bg-white px-6 py-4">
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <LogoWordmark width={150} />
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+          <BrandLogo />
           <button onClick={logout} data-testid="admin-logout-button" className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"><LogOut className="h-4 w-4" /> Log out</button>
         </div>
       </header>

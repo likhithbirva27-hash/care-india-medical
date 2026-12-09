@@ -1,12 +1,16 @@
 import { Link } from "react-router-dom";
 import { LOGO_URL } from "../../data/content";
 
-export const LogoWordmark = ({ width = 168 }) => (
-  <Link to="/" data-testid="nav-logo-link" aria-label="HealthCoCare home" className="block overflow-hidden" style={{ width, height: width * 0.215 }}>
-    <img src={LOGO_URL} alt="HealthCoCare logo" style={{ width, marginTop: -width * 0.055 }} className="max-w-none mix-blend-multiply" />
-  </Link>
-);
+// Full logo as supplied; only the empty white margin of the file is trimmed. Brand minimum width is 280px.
+const SRC_W = 1272, BOX = { x: 46, y: 85, w: 1213, h: 476 };
 
-export const LogoFull = ({ className = "" }) => (
-  <img src={LOGO_URL} alt="HealthCoCare – We Serve With Integrity – Medical Treatment in India" className={className} />
-);
+export const BrandLogo = ({ width = 280, link = true, testId = "brand-logo" }) => {
+  const s = width / BOX.w;
+  const img = (
+    <span className="block overflow-hidden bg-white" style={{ width, height: BOX.h * s }}>
+      <img src={LOGO_URL} alt="HealthCoCare – We Serve With Integrity – Medical Treatment in India" className="max-w-none"
+        style={{ width: SRC_W * s, marginLeft: -BOX.x * s, marginTop: -BOX.y * s }} />
+    </span>
+  );
+  return link ? <Link to="/" data-testid={testId} aria-label="HealthCoCare home" className="block shrink-0">{img}</Link> : <span data-testid={testId} className="block">{img}</span>;
+};

@@ -36,7 +36,7 @@ export const MaskedLines = ({ lines, className = "", delay = 0.2, as = "h1", tes
 };
 
 export const Eyebrow = ({ children, light = false, className = "" }) => (
-  <p className={`font-mono-x text-xs uppercase tracking-[0.25em] ${light ? "text-teal-300" : "text-[var(--teal-d)]"} ${className}`}>
+  <p className={`eyebrow ${light ? "text-[var(--teal-soft)]" : "text-[var(--teal-strong)]"} ${className}`}>
     {children}
   </p>
 );

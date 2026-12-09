@@ -11,9 +11,9 @@ export const WhatsAppFab = () => (
   <a href={waLink()} target="_blank" rel="noreferrer" data-testid="whatsapp-fab" aria-label="Chat on WhatsApp"
     onClick={() => trackEvent("whatsapp_click", { location: "fab" })}
     className="group fixed bottom-5 right-5 z-40 flex items-center gap-3">
-    <span className="hidden rounded-full bg-white px-4 py-2 text-sm font-medium text-[var(--navy)] shadow-lg transition-opacity duration-300 sm:block sm:opacity-0 sm:group-hover:opacity-100">Chat with us</span>
-    <span className="relative grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-xl">
-      <span className="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-30" />
+    <span className="hidden rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[var(--navy)] shadow-[var(--shadow-raised)] transition-opacity duration-300 sm:block sm:opacity-0 sm:group-hover:opacity-100">Chat on WhatsApp</span>
+    <span className="relative grid h-14 w-14 place-items-center rounded-full bg-[var(--teal-strong)] text-white shadow-[var(--shadow-raised)]">
+      <span className="absolute inset-0 animate-ping rounded-full bg-[var(--teal)] opacity-25" />
       <WaIcon className="relative h-7 w-7" />
     </span>
   </a>

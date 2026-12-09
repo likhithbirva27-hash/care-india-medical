@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { Loader2, Lock } from "lucide-react";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
-import { LogoFull } from "../components/site/Logo";
+import { BrandLogo } from "../components/site/Logo";
 import { api, formatApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
@@ -28,8 +28,8 @@ export default function AdminLogin() {
 
   return (
     <div className="grid min-h-screen place-items-center bg-[var(--navy)] px-6">
-      <form onSubmit={submit} className="w-full max-w-sm rounded-3xl bg-white p-8" data-testid="admin-login-form">
-        <LogoFull className="mx-auto w-48" />
+      <form onSubmit={submit} className="w-full max-w-sm rounded-[20px] bg-white p-8 shadow-[var(--shadow-raised)]" data-testid="admin-login-form">
+        <div className="flex justify-center"><BrandLogo /></div>
         <h1 className="font-display mt-6 flex items-center gap-2 text-2xl text-[var(--navy)]"><Lock className="h-5 w-5 text-[var(--teal)]" /> Team login</h1>
         <div className="mt-6 space-y-4">
           <div className="space-y-2"><Label htmlFor="em">Email</Label><Input id="em" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="h-11" data-testid="admin-email-input" /></div>

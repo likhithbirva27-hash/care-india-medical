@@ -15,7 +15,7 @@ export default function TreatmentDetail() {
   return (
     <>
       <Seo title={`${t.name} in India | HealthCoCare`} description={`${t.short} Plan ${t.name.toLowerCase()} in India with HealthCoCare's international patient team.`} />
-      <PageHero testId="treatment-detail-hero" eyebrow={`Treatment · ${t.name}`} lines={[t.name, <span key="b" className="font-serif-x italic text-teal-300">in India.</span>]} intro={t.short} />
+      <PageHero testId="treatment-detail-hero" eyebrow={`Treatment · ${t.name}`} lines={[t.name, <span key="b" className="text-[var(--teal)]">in India.</span>]} intro={t.short} />
       <section className="px-6 py-20 sm:py-28">
         <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-12">
           <div className="lg:col-span-7">
@@ -39,13 +39,13 @@ export default function TreatmentDetail() {
             </Reveal>
           </div>
           <Reveal className="lg:col-span-5">
-            <div className="sticky top-32 overflow-hidden rounded-t-full rounded-b-[28px]">
+            <div className="sticky top-24 overflow-hidden rounded-[20px] shadow-[var(--shadow-raised)]">
               <img src={t.image} alt={`${t.name} in an Indian hospital`} className="aspect-[4/5] w-full object-cover" />
             </div>
           </Reveal>
         </div>
       </section>
-      <EnquirySection defaultTreatment={t.name} title={<>Ask about <span className="font-serif-x italic text-teal-100">{t.name.toLowerCase()}</span></>} />
+      <EnquirySection defaultTreatment={t.name} title={<>Ask about <span className="text-[var(--teal)]">{t.name.toLowerCase()}</span></>} />
     </>
   );
 }
