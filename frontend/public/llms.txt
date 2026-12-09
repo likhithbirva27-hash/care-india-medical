@@ -1,0 +1,12 @@
+# HealthCoCare
+
+> HealthCoCare is a medical tourism company that helps international patients plan medical treatment in India. Tagline: We Serve With Integrity.
+
+Patients served: Bangladesh, Nepal, Myanmar, Africa, Gulf countries, Canada, Australia and the USA.
+
+## Key pages
+- /: Overview of HealthCoCare, specialities, process and enquiry form
+- /treatments: Cardiac care, orthopaedics, cancer treatment, IVF, organ transplant, neuro & spine, cosmetic and dental care
+- /hospitals: Hospitals in India's major medical cities
+- /how-it-works: Step-by-step process, medical visa and travel guidance
+- /contact: International patient enquiry form and WhatsApp contact

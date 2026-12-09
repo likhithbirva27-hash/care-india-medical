@@ -1,0 +1,142 @@
+{
+  "project_name": "HealthCoCare",
+  "archetype": "ARCHETYPE 1: ORGANIC, CLINICAL TRUST & GLOBAL EXCELLENCE",
+  "brand_identity": {
+    "name": "HealthCoCare",
+    "wordmark_anatomy": {
+      "health_and_care": "Deep Navy Blue (#1E4A8C)",
+      "co": "Vibrant Medical Teal (#1FA79A)",
+      "tagline": "We Serve With Integrity",
+      "pill_badge": "Medical Treatment in India",
+      "symbol_elements": ["Globe lattice (International reach)", "Red Medical Cross (Clinical sanctity)", "Golden/White Airplane (Flight & logistical care)"]
+    },
+    "core_value_proposition": "NABH & JCI accredited multi-speciality medical treatment in India with zero facilitator markups, 24-hr expert opinions, visa assistance, and airport-to-discharge bedside coordination.",
+    "target_regions": [
+      {"name": "Bangladesh", "flag": "🇧🇩", "currency": "BDT", "hub": "Dhaka / Chittagong direct fast-track"},
+      {"name": "Nepal", "flag": "🇳🇵", "currency": "NPR", "hub": "Kathmandu road & air corridor"},
+      {"name": "Myanmar", "flag": "🇲🇲", "currency": "MMK", "hub": "Yangon liaison desk"},
+      {"name": "Middle East & Gulf", "flag": "🇦🇪 🇸🇦 🇴🇲", "currency": "AED/SAR", "hub": "Arabic translators & Halal meals"},
+      {"name": "East & West Africa", "flag": "🇰🇪 🇳🇬 🇹🇿", "currency": "USD", "hub": "Nairobi, Lagos & Dar es Salaam patient flights"},
+      {"name": "USA, Canada & UK", "flag": "🇺🇸 🇨🇦 🇬🇧", "currency": "USD/CAD", "hub": "60-80% cost savings for elective & cardiac care"},
+      {"name": "Australia & Oceania", "flag": "🇦🇺", "currency": "AUD", "hub": "Zero waitlist priority surgeries"}
+    ]
+  },
+  "typography": {
+    "headings": "Cabinet Grotesk / Outfit, sans-serif (Font pairing: Clean Authority & Humanist Precision)",
+    "body": "IBM Plex Sans, -apple-system, sans-serif",
+    "accent_mono": "IBM Plex Mono, monospace",
+    "rules": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0D2447]",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0D2447]",
+      "h3": "text-xl sm:text-2xl font-semibold text-[#1E4A8C]",
+      "h4": "text-lg sm:text-xl font-medium text-slate-800",
+      "subtitle": "text-lg sm:text-xl text-slate-600 leading-relaxed font-normal",
+      "label": "text-xs uppercase tracking-[0.2em] font-semibold text-[#1FA79A]"
+    }
+  },
+  "color_palette": {
+    "primary_navy": "#1E4A8C",
+    "primary_navy_dark": "#0D2447",
+    "accent_teal": "#1FA79A",
+    "accent_teal_light": "#E8F7F5",
+    "accent_teal_hover": "#178a7f",
+    "clinical_red": "#E03A3E",
+    "background_light": "#F8FAFC",
+    "card_background": "#FFFFFF",
+    "border_subtle": "#E2E8F0",
+    "text_dark": "#0F172A",
+    "text_muted": "#475569",
+    "whatsapp_green": "#25D366"
+  },
+  "image_urls": {
+    "hero_surgery_team": "https://images.unsplash.com/photo-1640876777002-badf6aee5bcc?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzR8MHwxfHNlYXJjaHwxfHxpbnRlcm5hdGlvbmFsJTIwcGF0aWVudCUyMHN1cmdlcnl8ZW58MHx8fHwxNzk2ODE5Mzk3fDA&ixlib=rb-4.1.0&q=85",
+    "hospital_modern_facade": "https://images.unsplash.com/photo-1764885517847-79d62138cc58?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2ODh8MHwxfHNlYXJjaHwyfHxtb2Rlcm4lMjBob3NwaXRhbCUyMGJ1aWxkaW5nfGVufDB8fHx8MTc5NjgxOTM5N3ww&ixlib=rb-4.1.0&q=85",
+    "patient_doctor_consultation": "https://images.unsplash.com/photo-1584516150909-c43483ee7932?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHwyfHxkb2N0b3IlMjBob3NwaXRhbCUyMHBhdGllbnR8ZW58MHx8fHwxNzk2ODE5Mzk3fDA&ixlib=rb-4.1.0&q=85",
+    "operating_theater_lighting": "https://images.unsplash.com/photo-1504813184591-01572f98c85f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzR8MHwxfHNlYXJjaHwzfHxpbnRlcm5hdGlvbmFsJTIwcGF0aWVudCUyMHN1cmdlcnl8ZW58MHx8fHwxNzk2ODE5Mzk3fDA&ixlib=rb-4.1.0&q=85",
+    "international_patient_care": "https://images.unsplash.com/photo-1581056771107-24ca5f033842?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHwxfHxkb2N0b3IlMjBob3NwaXRhbCUyMHBhdGllbnR8ZW58MHx8fHwxNzk2ODE5Mzk3fDA&ixlib=rb-4.1.0&q=85",
+    "hospital_atrium": "https://images.unsplash.com/photo-1719934398679-d764c1410770?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2ODh8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBob3NwaXRhbCUyMGJ1aWxkaW5nfGVufDB8fHx8MTc5NjgxOTM5N3ww&ixlib=rb-4.1.0&q=85"
+  },
+  "interactive_architecture": {
+    "header": {
+      "type": "Crystal Glass Sticky Nav",
+      "style": "bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-sm",
+      "elements": [
+        "HealthCoCare Brand Wordmark with verified badge and micro flight icon",
+        "Nav links: Treatments, Partner Hospitals, How It Works & Visa, Cost Estimator, Why India, Growth & Marketing Guide",
+        "Admin Portal button with lock badge",
+        "Primary CTA button: 'Free Medical Opinion (24h)' with instant modal trigger",
+        "WhatsApp Direct Quick Link"
+      ]
+    },
+    "hero_section": {
+      "type": "Kinetic Hero with Line-by-Line Masked Reveal + 3D Parallax Depth Canvas",
+      "headline_line_1": "World-Class Surgery in India.",
+      "headline_line_2": "Cared for like Family.",
+      "eyebrow": "TRUSTED MEDICAL FACILITATION • ZERO BROKER MARKUP • NABH & JCI HOSPITALS",
+      "hero_interactive_widget": "Quick Cost & Visa Checker with dynamic treatment selection and savings calculator compared to US/UK/Gulf",
+      "trust_badges": ["JCI Accredited Network", "NABH Certified Facilities", "Govt Medical Visa (M-Visa) Partner", "10,000+ Bed Hospital Network"]
+    },
+    "target_country_marquee": {
+      "type": "Kinetic Silk Stream Marquee",
+      "content": "Continuous subtle ticker showcasing tailored concierge desks for Bangladesh, Nepal, Myanmar, UAE/Oman/Saudi Arabia, Kenya/Nigeria/Tanzania, USA, Canada, and Australia."
+    },
+    "treatments_suite": {
+      "overview": "Comprehensive list of 8 primary specialties with cost comparison, stay duration, typical recovery, and top surgeon credentials",
+      "specialties": [
+        {"id": "cardiac", "name": "Cardiac Surgery & CABG", "india_cost": "$5,200 - $7,000", "us_cost": "$75,000+", "stay": "8-10 Days", "badge": "High Demand"},
+        {"id": "orthopaedics", "name": "Robotic Joint Replacement (Knee/Hip)", "india_cost": "$4,500 - $6,500", "us_cost": "$45,000+", "stay": "6-8 Days", "badge": "Same-day Mobility"},
+        {"id": "oncology", "name": "Precision Oncology & Proton Beam", "india_cost": "$4,000 - $12,000", "us_cost": "$100,000+", "stay": "14-21 Days", "badge": "Advanced CyberKnife"},
+        {"id": "ivf", "name": "IVF & Advanced Fertility Treatment", "india_cost": "$3,200 - $4,800", "us_cost": "$25,000+", "stay": "15-20 Days", "badge": "72% Success Rate"},
+        {"id": "organ_transplant", "name": "Liver & Kidney Transplant", "india_cost": "$18,000 - $28,000", "us_cost": "$250,000+", "stay": "21-30 Days", "badge": "Strict Legal Compliance"},
+        {"id": "neuro", "name": "Brain & Spine Neuro-Surgery", "india_cost": "$6,000 - $9,500", "us_cost": "$80,000+", "stay": "10-14 Days", "badge": "Micro-invasive"},
+        {"id": "cosmetic", "name": "Aesthetic & Reconstructive Surgery", "india_cost": "$2,200 - $4,500", "us_cost": "$18,000+", "stay": "5-7 Days", "badge": "Board Certified"},
+        {"id": "dental", "name": "Full Mouth Dental Implants", "india_cost": "$1,500 - $3,500", "us_cost": "$15,000+", "stay": "3-5 Days", "badge": "Immediate Loading"}
+      ]
+    },
+    "partner_hospitals": {
+      "description": "Exemplary showcase of India's world-leading hospital conglomerates (Clearly marked as representative partner network)",
+      "hospitals": [
+        {"name": "Apollo Hospitals Group", "cities": "Delhi, Chennai, Hyderabad, Mumbai", "accreditations": "JCI & NABH", "highlight": "Robotic da Vinci Xi, 10,000+ transplants performed"},
+        {"name": "Max Healthcare Super Speciality", "cities": "New Delhi, Gurugram, Mohali", "accreditations": "NABH, JCI", "highlight": "South Asia leading Oncology & Bone Marrow unit"},
+        {"name": "Fortis Memorial Research Institute", "cities": "Gurugram, Bengaluru, Kolkata", "accreditations": "JCI, NABH", "highlight": "Quaternary care with 3T Intra-Op MRI & TrueBeam Linac"},
+        {"name": "Medanta – The Medicity", "cities": "Gurugram, Lucknow, Patna", "accreditations": "JCI & NABH", "highlight": "Founded by Dr. Naresh Trehan; 1,250 bed dedicated heart institute"}
+      ]
+    },
+    "process_and_visa_page": {
+      "steps": [
+        {"step": "01", "title": "Submit Reports & Get Free Opinion", "desc": "Send medical summaries via form or WhatsApp. Within 24 hours, receive treatment plans and estimated quotes from 3 top senior consultants."},
+        {"step": "02", "title": "Official Hospital Visa Invitation Letter", "desc": "We issue government-authorized M-Visa invitation letters from the chosen hospital for patient and up to two medical attendants within 48 hours."},
+        {"step": "03", "title": "Airport Welcome & VIP Transfer", "desc": "HealthCoCare coordinator meets you at New Delhi / Mumbai / Chennai airport with dedicated transport and direct transfer to hospital or nearby sanitized serviced apartment."},
+        {"step": "04", "title": "Transparent Hospital Admission & Care", "desc": "Direct hospital admission with zero broker surcharges. A dedicated personal multi-lingual care buddy stays by your side throughout diagnostics and surgery."},
+        {"step": "05", "title": "Post-Op Recovery & Safe Return Flight", "desc": "Fit-to-fly clinical certification, medication dispatch, follow-up teleconsultations with your operating surgeon once you are safely back home."}
+      ]
+    },
+    "enquiry_form_system": {
+      "fields": ["patient_name", "country_origin", "whatsapp_number", "email", "treatment_required", "urgency_timeline", "preferred_city_or_hospital", "message_details", "has_medical_reports"],
+      "whatsapp_bridge": "Direct pre-formatted one-tap WhatsApp chat trigger opening with full enquiry context to +91 98765 43210 (HealthCoCare 24/7 International Helpdesk)",
+      "lead_generation_database": "Stores all enquiries in memory/localStorage and displays them immediately in the authenticated Admin Dashboard"
+    },
+    "admin_dashboard": {
+      "route": "Accessible via header lock button or '/admin'",
+      "auth_demo": "Pre-filled credentials for testing (Username: admin@healthcocare.com / Pass: care2026)",
+      "features": [
+        "Live leads metric summary (Total leads, Pending reviews, Hospital assigned, Converted)",
+        "Sortable, filterable leads table with status toggle (New, Contacted, Treatment Plan Sent, Visa Issued, Completed)",
+        "Export leads to CSV feature for CRM import",
+        "Direct one-click WhatsApp message trigger to patient lead"
+      ]
+    },
+    "startup_package_marketing_guide": {
+      "title": "HealthCoCare Startup Growth & Marketing Blueprint (Included Package)",
+      "description": "Comprehensive tactical guide for the founder covering Google Ads setup, high-converting keyword lists for target countries, WhatsApp automation workflows, and low-budget hyper-targeted customer acquisition."
+    }
+  },
+  "universal_guidelines_for_main_agent": [
+    "Never use dark gradients or generic centered layouts. Use crisp clean off-white (#F8FAFC) backgrounds with deep navy #0D2447 and surgical teal #1FA79A accents.",
+    "Every interactive button, input, tab, card, and status item MUST have a data-testid attribute in kebab-case format.",
+    "Do NOT use HTML select or native alert; use Shadcn components or styled custom interactive popups.",
+    "Header must use crystal glassmorphism (backdrop-blur-xl bg-white/90 border-b border-slate-200) with z-50 and persistent visibility.",
+    "Floating WhatsApp quick action button must be anchored at bottom-right (z-40) with subtle pulse animation and quick tooltip.",
+    "Do not use generic placeholder image URLs. Only use the curated Unsplash URLs provided in this json file."
+  ]
+}

@@ -2,12 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+    --navy: #0D2447;
+    --navy-2: #1E4A8C;
+    --teal: #1FA79A;
+    --teal-d: #147a70;
+    --teal-50: #E8F7F5;
+    --red: #E03A3E;
+    --ivory: #F6F4EF;
+    --line: #DDD8CC;
+}
+
 body {
     margin: 0;
-    font-family:
-        -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-        "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-        sans-serif;
+    font-family: "IBM Plex Sans", -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
@@ -43,8 +51,9 @@ code {
         --chart-3: 197 37% 24%;
         --chart-4: 43 74% 66%;
         --chart-5: 27 87% 67%;
-        --radius: 0.5rem;
+        --radius: 0.75rem;
     }
+    ::selection { background: #1FA79A; color: #fff; }
     .dark {
         --background: 0 0% 3.9%;
         --foreground: 0 0% 98%;
