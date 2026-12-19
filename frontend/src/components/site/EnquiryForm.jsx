@@ -1,18 +1,24 @@
-import { useState } from "react";
-import { useLocation } from "react-router-dom";
-import { CheckCircle2, Loader2, ArrowRight } from "lucide-react";
+import { useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { CheckCircle2, Loader2, ArrowRight, Paperclip, X } from "lucide-react";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { Label } from "../ui/label";
 import { Checkbox } from "../ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import { api, formatApiError, trackEvent } from "../../lib/api";
-import { COUNTRY_OPTIONS, TREATMENT_OPTIONS, waLink } from "../../data/content";
-import { WaIcon } from "./WhatsAppFab";
+import { submitEnquiry, trackEvent } from "../../lib/api";
+import { useT, usePath } from "../../i18n";
+import en from "../../i18n/en";
+import { COUNTRY_KEYS, TREATMENT_IDS } from "../../config/media";
+import { WaAnchor, WaIcon } from "./WhatsAppFab";
 import { BTN_SECONDARY, BTN_GHOST } from "./brand";
 
-const EMPTY = { name: "", country: "", whatsapp: "", email: "", treatment: "", message: "", has_reports: false, website: "" };
+const EMPTY = { name: "", country: "", whatsapp: "", email: "", treatment: "", message: "", website: "" };
+const MAX_FILES = 5;
+const MAX_SIZE = 10 * 1024 * 1024;
+const OK_EXT = /\.(pdf|jpe?g|png)$/i;
 const field = "h-12 rounded-md border-[var(--line)] bg-white text-base text-[var(--ink)] focus-visible:ring-[var(--teal)]";
+const TREATMENT_VALUES = [...TREATMENT_IDS.map((id) => en.treatments[id].name), en.notSure];
 
 const Field = ({ label, children, id }) => (
   <div className="space-y-2">
@@ -21,78 +27,123 @@ const Field = ({ label, children, id }) => (
   </div>
 );
 
+const Files = ({ files, setFiles, setError, t }) => {
+  const ref = useRef(null);
+  const add = (list) => {
+    const next = [...files];
+    for (const f of list) {
+      if (!OK_EXT.test(f.name)) { setError(t.errType); continue; }
+      if (f.size > MAX_SIZE) { setError(t.errSize); continue; }
+      if (next.length >= MAX_FILES) { setError(t.errCount); break; }
+      next.push(f);
+    }
+    setFiles(next);
+  };
+  return (
+    <div className="space-y-2 sm:col-span-2">
+      <Label htmlFor="reports" className="text-sm font-semibold text-[var(--ink)]">{t.reports}</Label>
+      <div className="rounded-md border border-dashed border-[var(--line)] bg-[var(--surface-alt)] p-4">
+        <input ref={ref} id="reports" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" className="sr-only"
+          onChange={(e) => { add(Array.from(e.target.files || [])); e.target.value = ""; }} data-testid="enquiry-files-input" />
+        <button type="button" onClick={() => ref.current?.click()} className={BTN_GHOST} data-testid="enquiry-files-button"><Paperclip className="h-4 w-4" />{t.reportsBtn}</button>
+        <p className="mt-2 text-[13px] text-[var(--ink-muted)]">{t.reportsHint}</p>
+        {files.length > 0 && (
+          <ul className="mt-3 space-y-2" data-testid="enquiry-files-list">
+            {files.map((f, i) => (
+              <li key={`${f.name}-${i}`} className="flex items-center justify-between gap-3 rounded-md bg-white px-3 py-2 text-sm">
+                <span className="truncate" dir="ltr">{f.name} · {(f.size / 1024 / 1024).toFixed(1)} MB</span>
+                <button type="button" aria-label={t.remove} onClick={() => setFiles(files.filter((_, j) => j !== i))} data-testid={`enquiry-file-remove-${i}`}><X className="h-4 w-4 text-[var(--ink-muted)]" /></button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const Success = ({ f, t, onReset }) => (
+  <div className="rounded-[20px] border border-[var(--line)] bg-white p-8 text-[var(--ink)] shadow-[var(--shadow-card)]" data-testid="enquiry-success">
+    <CheckCircle2 className="h-12 w-12 text-[var(--teal)]" />
+    <h3 className="font-display mt-4 text-3xl text-[var(--navy)]">{t.thanks}, {f.name.split(" ")[0]}.</h3>
+    <p className="mt-3 text-[var(--ink-muted)]">{t.received}</p>
+    <div className="mt-6 flex flex-wrap gap-3">
+      <WaAnchor text={t.waSummary(f)} location="form_success" testId="enquiry-success-whatsapp" className={BTN_SECONDARY}><WaIcon className="h-5 w-5" /> {t.sendWa}</WaAnchor>
+      <button data-testid="enquiry-new-button" onClick={onReset} className={BTN_GHOST}>{t.again}</button>
+    </div>
+  </div>
+);
+
 export const EnquiryForm = ({ defaultTreatment = "" }) => {
+  const T = useT();
+  const t = T.form;
+  const P = usePath();
   const { pathname } = useLocation();
   const [f, setF] = useState({ ...EMPTY, treatment: defaultTreatment });
+  const [files, setFiles] = useState([]);
+  const [consent, setConsent] = useState(false);
   const [state, setState] = useState("idle");
   const [error, setError] = useState("");
   const set = (k) => (v) => setF((p) => ({ ...p, [k]: v?.target ? v.target.value : v }));
+  const reset = () => { setF({ ...EMPTY }); setFiles([]); setConsent(false); setState("idle"); };
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!f.country || !f.treatment) { setError("Please choose your country and treatment."); return; }
+    if (!f.country || !f.treatment) { setError(t.errChoose); return; }
+    if (!consent) { setError(t.errConsent); return; }
     setState("loading"); setError("");
+    const fd = new FormData();
+    Object.entries(f).forEach(([k, v]) => fd.append(k, v));
+    fd.append("consent", "true");
+    fd.append("lang", T.lang);
+    fd.append("source_page", pathname);
+    files.forEach((file) => fd.append("files", file));
     try {
-      await api.post("/enquiries", { ...f, source_page: pathname });
+      await submitEnquiry(fd);
       trackEvent("generate_lead", { treatment: f.treatment, country: f.country });
       setState("done");
     } catch (err) {
-      setError(formatApiError(err.response?.data?.detail) || err.message);
+      setError(err.message || t.errGeneric);
       setState("idle");
     }
   };
 
-  if (state === "done") {
-    const text = `Hello HealthCoCare, I just sent an enquiry.\nName: ${f.name}\nCountry: ${f.country}\nTreatment: ${f.treatment}\n${f.message}`;
-    return (
-      <div className="rounded-[20px] border border-[var(--line)] bg-white p-8 text-[var(--ink)] shadow-[var(--shadow-card)]" data-testid="enquiry-success">
-        <CheckCircle2 className="h-12 w-12 text-[var(--teal)]" />
-        <h3 className="font-display mt-4 text-3xl text-[var(--navy)]">Thank you, {f.name.split(" ")[0]}.</h3>
-        <p className="mt-3 text-[var(--ink-muted)]">We have received your enquiry and our team will contact you soon. To share your reports faster, continue on WhatsApp.</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <a href={waLink(text)} target="_blank" rel="noreferrer" data-testid="enquiry-success-whatsapp" onClick={() => trackEvent("whatsapp_click", { location: "form_success" })}
-            className={BTN_SECONDARY}>
-            <WaIcon className="h-5 w-5" /> Send reports on WhatsApp
-          </a>
-          <button data-testid="enquiry-new-button" onClick={() => { setF({ ...EMPTY }); setState("idle"); }} className={BTN_GHOST}>New enquiry</button>
-        </div>
-      </div>
-    );
-  }
+  if (state === "done") return <Success f={f} t={t} onReset={reset} />;
 
   return (
-    <form onSubmit={submit} className="grid gap-5 rounded-[20px] border border-[var(--line)] bg-white p-6 text-[var(--ink)] shadow-[var(--shadow-card)] sm:grid-cols-2 sm:p-8" data-testid="enquiry-form">
-      <Field label="Patient name" id="name"><Input id="name" required value={f.name} onChange={set("name")} className={field} placeholder="Full name" data-testid="enquiry-name-input" /></Field>
-      <Field label="Country" id="country">
-        <Select value={f.country} onValueChange={set("country")}>
-          <SelectTrigger id="country" className={field} data-testid="enquiry-country-select"><SelectValue placeholder="Select country" /></SelectTrigger>
-          <SelectContent>{COUNTRY_OPTIONS.map((c) => <SelectItem key={c} value={c} data-testid={`country-option-${c}`}>{c}</SelectItem>)}</SelectContent>
+    <form onSubmit={submit} noValidate={false} className="grid gap-5 rounded-[20px] border border-[var(--line)] bg-white p-6 text-[var(--ink)] shadow-[var(--shadow-card)] sm:grid-cols-2 sm:p-8" data-testid="enquiry-form">
+      <Field label={t.name} id="name"><Input id="name" required minLength={2} value={f.name} onChange={set("name")} className={field} placeholder={t.namePh} data-testid="enquiry-name-input" /></Field>
+      <Field label={t.country} id="country">
+        <Select value={f.country} onValueChange={set("country")} dir={T.dir}>
+          <SelectTrigger id="country" className={field} data-testid="enquiry-country-select"><SelectValue placeholder={t.countryPh} /></SelectTrigger>
+          <SelectContent>{COUNTRY_KEYS.map((c) => <SelectItem key={c} value={c} data-testid={`country-option-${c}`}>{T.countries[c]}</SelectItem>)}</SelectContent>
         </Select>
       </Field>
-      <Field label="WhatsApp / phone" id="whatsapp"><Input id="whatsapp" required value={f.whatsapp} onChange={set("whatsapp")} className={field} placeholder="+880 1XXX XXXXXX" data-testid="enquiry-whatsapp-input" /></Field>
-      <Field label="Email (optional)" id="email"><Input id="email" type="email" value={f.email} onChange={set("email")} className={field} placeholder="you@email.com" data-testid="enquiry-email-input" /></Field>
+      <Field label={t.whatsapp} id="whatsapp"><Input id="whatsapp" dir="ltr" type="tel" required value={f.whatsapp} onChange={set("whatsapp")} className={`${field} rtl:text-right`} placeholder={t.whatsappPh} data-testid="enquiry-whatsapp-input" /></Field>
+      <Field label={t.email} id="email"><Input id="email" dir="ltr" type="email" value={f.email} onChange={set("email")} className={`${field} rtl:text-right`} placeholder={t.emailPh} data-testid="enquiry-email-input" /></Field>
       <div className="sm:col-span-2">
-        <Field label="Treatment needed" id="treatment">
-          <Select value={f.treatment} onValueChange={set("treatment")}>
-            <SelectTrigger id="treatment" className={field} data-testid="enquiry-treatment-select"><SelectValue placeholder="Select treatment" /></SelectTrigger>
-            <SelectContent>{TREATMENT_OPTIONS.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
+        <Field label={t.treatment} id="treatment">
+          <Select value={f.treatment} onValueChange={set("treatment")} dir={T.dir}>
+            <SelectTrigger id="treatment" className={field} data-testid="enquiry-treatment-select"><SelectValue placeholder={t.treatmentPh} /></SelectTrigger>
+            <SelectContent>{TREATMENT_VALUES.map((v, i) => <SelectItem key={v} value={v}>{i < TREATMENT_IDS.length ? T.treatments[TREATMENT_IDS[i]].name : T.notSure}</SelectItem>)}</SelectContent>
           </Select>
         </Field>
       </div>
       <div className="sm:col-span-2">
-        <Field label="Tell us about the condition" id="message"><Textarea id="message" rows={4} value={f.message} onChange={set("message")} className="rounded-md border-[var(--line)] text-base" placeholder="Diagnosis, current doctor's advice, preferred travel month…" data-testid="enquiry-message-input" /></Field>
+        <Field label={t.message} id="message"><Textarea id="message" rows={4} value={f.message} onChange={set("message")} className="rounded-md border-[var(--line)] text-base" placeholder={t.messagePh} data-testid="enquiry-message-input" /></Field>
       </div>
+      <Files files={files} setFiles={(v) => { setFiles(v); }} setError={setError} t={t} />
       <input type="text" name="website" value={f.website} onChange={set("website")} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden />
-      <label className="flex items-center gap-3 text-sm text-[var(--ink)] sm:col-span-2">
-        <Checkbox checked={f.has_reports} onCheckedChange={(v) => setF((p) => ({ ...p, has_reports: !!v }))} data-testid="enquiry-reports-checkbox" />
-        I have medical reports ready to share
+      <label className="flex items-start gap-3 text-sm leading-relaxed text-[var(--ink)] sm:col-span-2" data-testid="enquiry-consent-label">
+        <Checkbox checked={consent} onCheckedChange={(v) => setConsent(!!v)} required className="mt-0.5" data-testid="enquiry-consent-checkbox" aria-required="true" />
+        <span>{t.consentA} <Link to={P("/privacy")} target="_blank" className="font-semibold text-[var(--teal-strong)] underline" data-testid="enquiry-privacy-link">{t.consentLink}</Link>{t.consentB} <span className="text-[var(--care-red)]">*</span></span>
       </label>
-      {error && <p className="text-sm font-medium text-[var(--care-red)] sm:col-span-2" data-testid="enquiry-error">{error}</p>}
+      {error && <p className="text-sm font-medium text-[var(--care-red)] sm:col-span-2" role="alert" data-testid="enquiry-error">{error}</p>}
       <button type="submit" disabled={state === "loading"} data-testid="enquiry-submit-button"
         className="group inline-flex h-14 items-center justify-center gap-3 rounded-xl bg-[var(--navy)] px-8 text-base font-semibold text-white transition-colors duration-300 hover:bg-[var(--navy-deep)] disabled:opacity-60 sm:col-span-2">
-        {state === "loading" ? <Loader2 className="h-5 w-5 animate-spin" /> : <>Get my free estimate <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" /></>}
+        {state === "loading" ? <><Loader2 className="h-5 w-5 animate-spin" />{t.sending}</> : <>{t.submit} <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1 rtl:-scale-x-100" /></>}
       </button>
-      <p className="text-[13px] text-[var(--ink-muted)] sm:col-span-2">Your details are shared only with the HealthCoCare team and the hospitals you choose to consult.</p>
+      <p className="text-[13px] text-[var(--ink-muted)] sm:col-span-2">{t.privacyNote}</p>
     </form>
   );
 };

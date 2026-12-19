@@ -2,50 +2,52 @@ import { useParams, Link, Navigate } from "react-router-dom";
 import { Check, ArrowLeft } from "lucide-react";
 import { Seo } from "../components/site/Seo";
 import { PageHero } from "../components/site/PageHero";
-import { Reveal, Eyebrow } from "../components/site/Motion";
-import { EnquirySection } from "../components/home/EnquirySection";
-import { TREATMENTS } from "../data/content";
-
-const HELP = ["Share your reports with suitable specialists", "Compare opinions and estimates from hospitals", "Medical visa invitation and travel guidance", "Coordination during your stay and follow-up at home"];
+import { Eyebrow } from "../components/site/Motion";
+import { EnquirySection } from "../components/home/Blocks";
+import { useT, usePath } from "../i18n";
+import en from "../i18n/en";
+import { IMG, TREATMENT_META } from "../config/media";
 
 export default function TreatmentDetail() {
   const { id } = useParams();
-  const t = TREATMENTS.find((x) => x.id === id);
-  if (!t) return <Navigate to="/treatments" replace />;
+  const t = useT();
+  const P = usePath();
+  const tr = t.treatments[id];
+  if (!tr) return <Navigate to={P("/treatments")} replace />;
+  const d = t.pages.detail;
+  const imgKey = TREATMENT_META[id].img;
   return (
     <>
-      <Seo title={`${t.name} in India | HealthCoCare`} description={`${t.short} Plan ${t.name.toLowerCase()} in India with HealthCoCare's international patient team.`} />
-      <PageHero testId="treatment-detail-hero" eyebrow={`Treatment · ${t.name}`} lines={[t.name, <span key="b" className="text-[var(--teal)]">in India.</span>]} intro={t.short} />
-      <section className="px-6 py-20 sm:py-28">
+      <Seo title={d.seoTitle(tr.name)} description={d.seoDesc(tr.name, tr.short)} path={`/treatments/${id}`} />
+      <PageHero testId="treatment-detail-hero" eyebrow={`${d.eyebrow} · ${tr.name}`} title={tr.name} accent={d.inIndia} intro={tr.short} />
+      <section className="px-6 py-20 sm:py-24">
         <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <Link to="/treatments" data-testid="treatment-back-link" className="inline-flex items-center gap-2 text-sm font-medium text-[var(--teal-d)]"><ArrowLeft className="h-4 w-4" /> All treatments</Link>
-            <Reveal className="mt-8">
-              <p className="font-display text-2xl leading-snug text-[var(--navy)] sm:text-3xl" data-testid="treatment-about">{t.about}</p>
-            </Reveal>
-            <Reveal className="mt-14">
-              <Eyebrow>Common procedures</Eyebrow>
+            <Link to={P("/treatments")} data-testid="treatment-back-link" className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--teal-strong)]"><ArrowLeft className="h-4 w-4 rtl:-scale-x-100" /> {d.back}</Link>
+            <p className="font-head mt-8 text-xl leading-relaxed text-[var(--navy)] sm:text-2xl" data-testid="treatment-about">{tr.about}</p>
+            <div className="mt-12">
+              <Eyebrow>{d.common}</Eyebrow>
               <ul className="mt-6 grid gap-3 sm:grid-cols-2" data-testid="treatment-procedures">
-                {t.procedures.map((p) => (
-                  <li key={p} className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-white px-5 py-4 text-slate-800"><span className="h-2 w-2 rotate-45 bg-[var(--red)]" />{p}</li>
+                {tr.procedures.map((p) => (
+                  <li key={p} className="flex items-center gap-3 rounded-xl border border-[var(--line)] bg-white px-5 py-4 text-[var(--ink)]"><span className="h-2 w-2 shrink-0 rotate-45 bg-[var(--flight-gold)]" />{p}</li>
                 ))}
               </ul>
-            </Reveal>
-            <Reveal className="mt-14">
-              <Eyebrow>How HealthCoCare helps</Eyebrow>
-              <ul className="mt-6 space-y-4">
-                {HELP.map((h) => <li key={h} className="flex gap-3 text-base text-slate-700"><Check className="mt-0.5 h-5 w-5 shrink-0 text-[var(--teal)]" />{h}</li>)}
-              </ul>
-            </Reveal>
-          </div>
-          <Reveal className="lg:col-span-5">
-            <div className="sticky top-24 overflow-hidden rounded-[20px] shadow-[var(--shadow-raised)]">
-              <img src={t.image} alt={`${t.name} in an Indian hospital`} className="aspect-[4/5] w-full object-cover" />
             </div>
-          </Reveal>
+            <div className="mt-12">
+              <Eyebrow>{d.help}</Eyebrow>
+              <ul className="mt-6 space-y-4">
+                {d.helpItems.map((h) => <li key={h} className="flex gap-3 text-base text-[var(--ink)]"><Check className="mt-0.5 h-5 w-5 shrink-0 text-[var(--teal)]" />{h}</li>)}
+              </ul>
+            </div>
+          </div>
+          <div className="lg:col-span-5">
+            <div className="overflow-hidden rounded-[20px] shadow-[var(--shadow-raised)] lg:sticky lg:top-24">
+              <img src={IMG[imgKey]} alt={t.alts[imgKey]} className="aspect-[4/5] w-full object-cover" />
+            </div>
+          </div>
         </div>
       </section>
-      <EnquirySection defaultTreatment={t.name} title={<>Ask about <span className="text-[var(--teal)]">{t.name.toLowerCase()}</span></>} />
+      <EnquirySection defaultTreatment={en.treatments[id].name} title={t.enquiry.askAbout} accent={tr.name} />
     </>
   );
 }

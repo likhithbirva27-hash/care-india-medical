@@ -8,6 +8,9 @@ import asyncio
 import os
 import re
 import logging
+import smtplib
+import ssl
+from email.message import EmailMessage
 from contextlib import suppress
 from datetime import datetime, timezone, timedelta
 from typing import Annotated, Optional, Literal
@@ -15,14 +18,19 @@ from typing import Annotated, Optional, Literal
 import bcrypt
 import jwt
 from bson import ObjectId
-from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends
+from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends, Form, File, UploadFile
+from fastapi.responses import StreamingResponse
 from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
+from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorGridFSBucket
 from pymongo import ASCENDING, DESCENDING, IndexModel
-from pydantic import BaseModel, Field, ConfigDict, BeforeValidator, field_validator
+from pydantic import BaseModel, Field, ConfigDict, BeforeValidator, field_validator, ValidationError
 
 client = AsyncIOMotorClient(os.environ['MONGO_URL'])
 db = client[os.environ['DB_NAME']]
+reports_fs = AsyncIOMotorGridFSBucket(db, bucket_name="reports")
+MAX_FILES = 5
+MAX_FILE_BYTES = 10 * 1024 * 1024
+ALLOWED_TYPES = {".pdf": "application/pdf", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
 JWT_ALGORITHM = "HS256"
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
@@ -76,6 +84,10 @@ class Enquiry(BaseDocument):
     message: str = ""
     has_reports: bool = False
     source_page: str = ""
+    lang: str = "en"
+    consent: bool = False
+    files: list[dict] = Field(default_factory=list)
+    email_status: str = ""
     status: Status = "new"
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
@@ -89,6 +101,8 @@ class EnquiryIn(BaseModel):
     message: str = Field(default="", max_length=3000)
     has_reports: bool = False
     source_page: str = Field(default="", max_length=200)
+    lang: Literal["en", "ar"] = "en"
+    consent: bool
     website: str = ""  # honeypot
 
     @field_validator("whatsapp")
@@ -161,6 +175,42 @@ async def get_current_user(request: Request) -> dict:
     return public_user(user)
 
 
+def send_enquiry_email(enq: "Enquiry", attachments: list) -> str:
+    host, to = os.environ.get("SMTP_HOST"), os.environ.get("ENQUIRY_TO")
+    if not host or not to:
+        logger.warning("SMTP not configured; enquiry saved without email")
+        return "not_configured"
+    msg = EmailMessage()
+    msg["Subject"] = f"New patient enquiry: {enq.name} ({enq.country}) - {enq.treatment}"
+    msg["From"] = os.environ.get("SMTP_FROM") or os.environ.get("SMTP_USER")
+    msg["To"] = to
+    if enq.email:
+        msg["Reply-To"] = enq.email
+    lines = [f"{k}: {v}" for k, v in [("Name", enq.name), ("Country", enq.country), ("WhatsApp / phone", enq.whatsapp),
+             ("Email", enq.email or "-"), ("Treatment", enq.treatment), ("Language", enq.lang), ("Page", enq.source_page),
+             ("Consent to share with chosen hospitals", "Yes"), ("Attachments", len(attachments)), ("Received", enq.created_at)]]
+    msg.set_content("\n".join(lines) + f"\n\nMessage:\n{enq.message or '-'}\n")
+    for fname, ctype, data in attachments:
+        maintype, subtype = ctype.split("/")
+        msg.add_attachment(data, maintype=maintype, subtype=subtype, filename=fname)
+    port = int(os.environ.get("SMTP_PORT") or 587)
+    try:
+        if os.environ.get("SMTP_SECURITY", "starttls") == "ssl":
+            server = smtplib.SMTP_SSL(host, port, context=ssl.create_default_context(), timeout=20)
+        else:
+            server = smtplib.SMTP(host, port, timeout=20)
+            if os.environ.get("SMTP_SECURITY", "starttls") != "none":
+                server.starttls(context=ssl.create_default_context())
+        with server:
+            if os.environ.get("SMTP_USER"):
+                server.login(os.environ["SMTP_USER"], os.environ.get("SMTP_PASSWORD", ""))
+            server.send_message(msg)
+        return "sent"
+    except Exception as exc:
+        logger.error("Enquiry email failed: %s", exc)
+        return "failed"
+
+
 app = FastAPI()
 api = APIRouter(prefix="/api")
 
@@ -222,12 +272,55 @@ async def refresh(request: Request, response: Response):
 
 
 @api.post("/enquiries", status_code=201)
-async def create_enquiry(body: EnquiryIn):
+async def create_enquiry(
+    name: str = Form(...), country: str = Form(...), whatsapp: str = Form(...), treatment: str = Form(...),
+    email: str = Form(""), message: str = Form(""), source_page: str = Form(""), lang: str = Form("en"),
+    consent: str = Form(""), website: str = Form(""), files: list[UploadFile] = File(default=[]),
+):
+    try:
+        body = EnquiryIn(name=name, country=country, whatsapp=whatsapp, treatment=treatment, email=email, message=message,
+                         source_page=source_page, lang=lang if lang in ("en", "ar") else "en", consent=consent == "true", website=website)
+    except ValidationError as exc:
+        raise HTTPException(422, [{"msg": e["msg"], "loc": e["loc"]} for e in exc.errors()])
     if body.website:
         return {"ok": True}
-    enq = Enquiry(**body.model_dump(exclude={"website"}))
+    if not body.consent:
+        raise HTTPException(422, "Consent is required to send your enquiry.")
+    files = [f for f in files if f.filename]
+    if len(files) > MAX_FILES:
+        raise HTTPException(422, f"You can attach up to {MAX_FILES} files.")
+    payloads = []
+    for f in files:
+        ext = os.path.splitext(f.filename.lower())[1]
+        if ext not in ALLOWED_TYPES:
+            raise HTTPException(422, "Only PDF, JPG and PNG files are allowed.")
+        data = await f.read(MAX_FILE_BYTES + 1)
+        if len(data) > MAX_FILE_BYTES:
+            raise HTTPException(422, "Each file must be 10 MB or smaller.")
+        payloads.append((os.path.basename(f.filename)[:150], ALLOWED_TYPES[ext], data))
+    meta = []
+    for fname, ctype, data in payloads:
+        fid = await reports_fs.upload_from_stream(fname, data, metadata={"content_type": ctype})
+        meta.append({"id": str(fid), "filename": fname, "size": len(data), "content_type": ctype})
+    enq = Enquiry(**body.model_dump(exclude={"website", "has_reports"}), has_reports=bool(meta), files=meta)
     res = await db.enquiries.insert_one(enq.to_mongo())
-    return {"ok": True, "id": str(res.inserted_id)}
+    status = await asyncio.to_thread(send_enquiry_email, enq, payloads)
+    await db.enquiries.update_one({"_id": res.inserted_id}, {"$set": {"email_status": status}})
+    return {"ok": True, "id": str(res.inserted_id), "email": status}
+
+
+@api.get("/enquiries/{enq_id}/files/{file_id}")
+async def download_report(enq_id: str, file_id: str, _: dict = Depends(get_current_user)):
+    if not (ObjectId.is_valid(enq_id) and ObjectId.is_valid(file_id)):
+        raise HTTPException(404, "Not found")
+    doc = await db.enquiries.find_one({"_id": ObjectId(enq_id), "files.id": file_id})
+    if not doc:
+        raise HTTPException(404, "Not found")
+    info = next(f for f in doc["files"] if f["id"] == file_id)
+    stream = await reports_fs.open_download_stream(ObjectId(file_id))
+    data = await stream.read()
+    return Response(content=data, media_type=info["content_type"],
+                    headers={"Content-Disposition": f'attachment; filename="{info["filename"]}"'})
 
 
 @api.get("/enquiries")

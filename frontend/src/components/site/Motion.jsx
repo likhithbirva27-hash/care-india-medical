@@ -1,42 +1,30 @@
-import { motion } from "framer-motion";
+import { useT } from "../../i18n";
 
-const EASE = [0.22, 1, 0.36, 1];
-
-export const Reveal = ({ children, delay = 0, y = 28, className = "", ...rest }) => (
-  <motion.div
-    initial={{ opacity: 0, y }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, amount: 0.15 }}
-    transition={{ duration: 0.9, delay, ease: EASE }}
-    className={className}
-    {...rest}
-  >
+export const Reveal = ({ children, delay = 0, className = "", ...rest }) => (
+  <div className={`fade-in ${className}`} style={delay ? { animationDelay: `${delay}s` } : undefined} {...rest}>
     {children}
-  </motion.div>
+  </div>
 );
-
-export const MaskedLines = ({ lines, className = "", delay = 0.2, as = "h1", testId }) => {
-  const Tag = as;
-  return (
-    <Tag className={className} data-testid={testId}>
-      {lines.map((line, i) => (
-        <span key={i} className="block overflow-hidden pb-[0.08em]">
-          <motion.span
-            className="block"
-            initial={{ y: "105%" }}
-            animate={{ y: "0%" }}
-            transition={{ duration: 1.1, delay: delay + i * 0.12, ease: EASE }}
-          >
-            {line}
-          </motion.span>
-        </span>
-      ))}
-    </Tag>
-  );
-};
 
 export const Eyebrow = ({ children, light = false, className = "" }) => (
-  <p className={`eyebrow ${light ? "text-[var(--teal-soft)]" : "text-[var(--teal-strong)]"} ${className}`}>
-    {children}
-  </p>
+  <p className={`eyebrow ${light ? "text-[var(--teal-soft)]" : "text-[var(--teal-strong)]"} ${className}`}>{children}</p>
 );
+
+export const Heading = ({ title, accent, as: Tag = "h2", className = "", accentClass = "text-[var(--teal)]", testId }) => (
+  <Tag className={`font-display ${className}`} data-testid={testId}>
+    {title} {accent && <span className={accentClass}>{accent}</span>}
+  </Tag>
+);
+
+export const SectionHead = ({ eyebrow, title, accent, light = false, className = "" }) => (
+  <div className={className}>
+    <Eyebrow light={light}>{eyebrow}</Eyebrow>
+    <Heading title={title} accent={accent} accentClass={light ? "text-teal-300" : "text-[var(--teal)]"}
+      className={`mt-4 text-3xl leading-[1.15] sm:text-[2.6rem] ${light ? "text-white" : "text-[var(--navy)]"}`} />
+  </div>
+);
+
+// Arrow that points "forward" in both LTR and RTL
+export const fwd = "rtl:-scale-x-100";
+
+export const useDirArrow = () => useT().dir === "rtl";

@@ -1,7 +1,12 @@
 import axios from "axios";
+import { SITE } from "../config/site";
+
+export const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || "";
+export const enquiryMode = () => (SITE.enquiryMode === "auto" ? (BACKEND_URL ? "backend" : "php") : SITE.enquiryMode);
+export const BACKEND_ENABLED = enquiryMode() === "backend";
 
 export const api = axios.create({
-  baseURL: `${process.env.REACT_APP_BACKEND_URL}/api`,
+  baseURL: `${BACKEND_URL}/api`,
   withCredentials: true,
 });
 
@@ -13,7 +18,24 @@ export function formatApiError(detail) {
   return String(detail);
 }
 
-const GA_ID = process.env.REACT_APP_GA_ID;
+const GA_ID = SITE.gaId;
+
+// Sends the enquiry (multipart form with optional report files) to the backend or to the PHP mailer.
+export async function submitEnquiry(formData) {
+  const backend = enquiryMode() === "backend";
+  const url = backend ? `${BACKEND_URL}/api/enquiries` : SITE.phpEndpoint;
+  let body = formData;
+  if (!backend) {
+    // PHP needs "files[]" to receive several files under one name
+    body = new FormData();
+    formData.forEach((v, k) => body.append(k === "files" ? "files[]" : k, v));
+  }
+  const res = await fetch(url, { method: "POST", body });
+  let data = {};
+  try { data = await res.json(); } catch { data = {}; }
+  if (!res.ok || !data.ok) throw new Error(formatApiError(data.detail ?? data.error));
+  return data;
+}
 
 export function initAnalytics() {
   if (!GA_ID || window.gtag) return;

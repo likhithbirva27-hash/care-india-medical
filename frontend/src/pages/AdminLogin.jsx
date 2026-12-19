@@ -4,7 +4,7 @@ import { Loader2, Lock } from "lucide-react";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { BrandLogo } from "../components/site/Logo";
-import { api, formatApiError } from "../lib/api";
+import { api, formatApiError, BACKEND_ENABLED } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
 export default function AdminLogin() {
@@ -15,6 +15,14 @@ export default function AdminLogin() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   if (user) return <Navigate to="/admin" replace />;
+  if (!BACKEND_ENABLED) return (
+    <div className="grid min-h-screen place-items-center bg-[var(--navy)] px-6">
+      <div className="max-w-md rounded-[20px] bg-white p-8 text-[var(--ink)]" data-testid="admin-unavailable">
+        <h1 className="font-display text-2xl text-[var(--navy)]">Lead dashboard not installed</h1>
+        <p className="mt-3 text-sm leading-relaxed">This site sends enquiries by email. The lead dashboard is an optional add-on that needs the backend (see README, option B).</p>
+      </div>
+    </div>
+  );
 
   const submit = async (e) => {
     e.preventDefault(); setBusy(true); setErr("");

@@ -8,7 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { BrandLogo } from "../components/site/Logo";
 import { GrowthGuide } from "../components/admin/GrowthGuide";
 import { WaIcon } from "../components/site/WhatsAppFab";
-import { api } from "../lib/api";
+import { api, BACKEND_URL } from "../lib/api";
+import { Paperclip } from "lucide-react";
 import { useAuth } from "../lib/auth";
 
 const STATUS = { new: "New", contacted: "Contacted", plan_sent: "Plan sent", visa: "Visa stage", completed: "Completed", closed: "Closed" };
@@ -32,7 +33,13 @@ const LeadRow = ({ l, onStatus }) => (
     <td className="px-4 py-4"><p className="font-semibold text-slate-900">{l.name}</p><p className="text-xs text-slate-500">{l.email}</p></td>
     <td className="px-4 py-4 text-sm">{l.country}</td>
     <td className="px-4 py-4 text-sm">{l.treatment}{l.has_reports && <span className="ml-2 rounded bg-teal-50 px-2 py-0.5 text-[11px] text-teal-800">Reports</span>}</td>
-    <td className="max-w-xs px-4 py-4 text-sm text-slate-600">{l.message}</td>
+    <td className="max-w-xs px-4 py-4 text-sm text-slate-600">{l.message}
+      {(l.files || []).map((f) => (
+        <a key={f.id} href={`${BACKEND_URL}/api/enquiries/${l.id}/files/${f.id}`} data-testid={`lead-file-${f.id}`}
+          className="mt-2 flex items-center gap-1 text-xs font-semibold text-[var(--teal-strong)] hover:underline"><Paperclip className="h-3 w-3" />{f.filename}</a>
+      ))}
+      {l.email_status && <p className="mt-2 text-[11px] uppercase tracking-wider text-slate-500" data-testid={`lead-email-status-${l.id}`}>Email: {l.email_status.replace("_", " ")}</p>}
+    </td>
     <td className="px-4 py-4">
       <Select value={l.status} onValueChange={(v) => onStatus(l.id, v)}>
         <SelectTrigger className="h-9 w-36" data-testid={`lead-status-${l.id}`}><SelectValue /></SelectTrigger>

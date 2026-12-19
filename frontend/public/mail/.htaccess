@@ -1,0 +1,5 @@
+# Only send.php may be called from the web
+<FilesMatch "^(config\.php)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes
